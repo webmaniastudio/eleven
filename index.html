@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eleven Wich - منو نهایی</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo"></div>
+        <h1 class="brand-name">eleven wich</h1>
+    </header>
+
+    <main>
+        <div class="category-filters animated-item">
+            <button class="filter-btn active" data-filter="all">همه</button>
+            <button class="filter-btn" data-filter="cold">ساندویچ سرد</button>
+            <button class="filter-btn" data-filter="hot">گرم</button>
+            <button class="filter-btn" data-filter="drink">نوشیدنی</button>
+            <button class="filter-btn" data-filter="dessert">دسر</button>
+        </div>
+
+        <div class="swiper-container">
+            <div class="swiper">
+                <div class="swiper-wrapper">
+                    <!-- ===== ساندویچ‌های سرد ===== -->
+                    <div class="swiper-slide animated-item" data-category="cold">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/6r8vS0Z/sandwich1.png" alt="ژامبون مرغ"></div><h3>ژامبون مرغ و قارچ</h3><p class="ingredients">ژامبون مرغ، قارچ، پنیر گودا، کاهو، گوجه، سس مخصوص</p><div class="price"><span class="new-price">۱۲۰,۰۰۰ ت</span><span class="old-price">۱۴۰,۰۰۰ ت</span></div></div>
+                    </div>
+                    <div class="swiper-slide animated-item" data-category="cold">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/k2DyyYt/sandwich2.png" alt="بوقلمون"></div><h3>ژامبون بوقلمون دودی</h3><p class="ingredients">ژامبون بوقلمون، پنیر دودی، زیتون، جعفری، سس پستو</p><div class="price"><span class="new-price">۱۵۵,۰۰۰ تومان</span></div></div>
+                    </div>
+                    <div class="swiper-slide animated-item" data-category="cold">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/DzdPZp2/roastbeef.png" alt="رست بیف"></div><h3>رست بیف ویژه</h3><p class="ingredients">گوشت رست شده، پنیر پرولون، پیاز کاراملی، سس قارچ</p><div class="price"><span class="new-price">۱۹۵,۰۰۰ تومان</span></div></div>
+                    </div>
+                     <div class="swiper-slide animated-item" data-category="cold">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/VMyB8vD/chicken-pesto.png" alt="چیکن پستو"></div><h3>چیکن پستو</h3><p class="ingredients">مرغ گریل، سس پستو، گوجه خشک، پنیر موزارلا</p><div class="price"><span class="new-price">۱۷۰,۰۰۰ تومان</span></div></div>
+                    </div>
+
+                    <!-- ===== غذاهای گرم ===== -->
+                    <div class="swiper-slide animated-item" data-category="hot">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/hL4qBfN/burger1.png" alt="برگر"></div><h3>برگر مخصوص اِلِون</h3><p class="ingredients">گوشت ۱۸۰ گرم، پنیر چدار، بیکن، پیاز کاراملی، سس باربیکیو</p><div class="price"><span class="new-price">۲۱۰,۰۰۰ تومان</span></div></div>
+                    </div>
+                    <div class="swiper-slide animated-item" data-category="hot">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/Y0sNpxf/cheeseburger.png" alt="چیزبرگر"></div><h3>چیزبرگر کلاسیک</h3><p class="ingredients">گوشت ۱۵۰ گرم، پنیر گودا، کاهو، گوجه، خیارشور</p><div class="price"><span class="new-price">۱۸۰,۰۰۰ تومان</span></div></div>
+                    </div>
+                    <div class="swiper-slide animated-item" data-category="hot">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/c2j0x4r/hotdog.png" alt="هات داگ"></div><h3>هات داگ مخصوص</h3><p class="ingredients">هات داگ تنوری، سس خردل، پیاز سرخ شده، پنیر</p><div class="price"><span class="new-price">۱۴۰,۰۰۰ تومان</span></div></div>
+                    </div>
+
+                    <!-- ===== نوشیدنی‌ها ===== -->
+                    <div class="swiper-slide animated-item" data-category="drink">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/qj5dCgM/drink1.png" alt="موهیتو"></div><h3>موهیتو طبیعی</h3><p class="ingredients">لیمو تازه، نعنا، سودا</p><div class="price"><span class="new-price">۷۵,۰۰۰ تومان</span></div></div>
+                    </div>
+                    <div class="swiper-slide animated-item" data-category="drink">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/ZJ87G2b/icelatte.png" alt="آیس لاته"></div><h3>آیس لاته</h3><p class="ingredients">اسپرسو، شیر سرد، یخ</p><div class="price"><span class="new-price">۸۰,۰۰۰ تومان</span></div></div>
+                    </div>
+                     <div class="swiper-slide animated-item" data-category="drink">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/Wc6Tdhg/shake.png" alt="شیک"></div><h3>شیک نوتلا</h3><p class="ingredients">بستنی وانیلی، نوتلا، شیر، خامه</p><div class="price"><span class="new-price">۱۱۰,۰۰۰ تومان</span></div></div>
+                    </div>
+
+                    <!-- ===== دسرها ===== -->
+                    <div class="swiper-slide animated-item" data-category="dessert">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/sJ6rV4m/dessert1.png" alt="چیزکیک"></div><h3>چیزکیک نوتلا</h3><p class="ingredients">کیک پنیر شکلاتی با روکش نوتلا و فندق</p><div class="price"><span class="new-price">۹۵,۰۰۰ تومان</span></div></div>
+                    </div>
+                    <div class="swiper-slide animated-item" data-category="dessert">
+                        <div class="product-card"><div class="product-image"><img src="https://i.ibb.co/hXN8c1W/brownie.png" alt="براونی"></div><h3>براونی شکلات داغ</h3><p class="ingredients">کیک براونی با سس شکلات و یک اسکوپ بستنی</p><div class="price"><span class="new-price">۱۲۰,۰۰۰ تومان</span></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </main>
+    <button class="floating-game-btn" id="openGameBtn">🎮</button>
+    <!-- بقیه کد HTML بدون تغییر -->
+    <section class="game-modal" id="gameModal" aria-hidden="true">
+    <div class="game-wrap">
+      <button class="close-btn" id="closeGameBtn">✖</button>
+      <div class="hud">
+        <div class="hud-item">امتیاز: <span id="score">0</span></div>
+        <div class="hud-item">رکورد: <span id="highScore">0</span></div>
+        <div class="hud-item">سطح: <span id="level">1</span></div>
+      </div>
+      <div class="canvas-holder">
+        <canvas id="gameCanvas"></canvas>
+        <div class="tap-hint">برای پرش ضربه بزن</div>
+      </div>
+      <div class="controls">
+        <button id="restartBtn" class="ctrl">🔄 شروع مجدد</button>
+        <button id="jumpBtn" class="ctrl">⬆️ پرش</button>
+        <button id="musicBtn" class="ctrl">🎵 موزیک</button>
+      </div>
+    </div>
+  </section>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="script.js"></script>
+      <script src="game.js"></script>
+
+</body>
+</html>
