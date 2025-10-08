@@ -15,70 +15,26 @@
   const levelEl = $('#level');
   const jumpBtn = $('#jumpBtn');
   const restartBtn = $('#restartBtn');
-  const musicBtn = $('#musicBtn');
+  const musicBtn = document.getElementById('musicBtn'); // <- بعد از تعریف همه المان‌ها
+
 
   // موزیک Ambient (ملایم)
-  const Ambient = (() => {
-    let ctx, master, filter, lfo, lfoGain, pads = [];
-    let active = false, loopTimer = null;
+  const gameMusic = new Audio('Forget-Me-Not (DnB Remix)   Samuel Petra.mp3');
+gameMusic.loop = true;
+gameMusic.volume = 0.3;
+let musicOn = false;
 
-    function scheduleLoop() {
-      if (!active || !ctx) return;
-      const step = 6, total = 4 * step; // 4 آکورد
-      loopTimer = setTimeout(() => {
-        if (active) start(true);
-      }, total*1000 - 400);
-    }
+musicBtn.addEventListener('click', () => {
+  if (musicOn) {
+    gameMusic.pause();
+    musicBtn.textContent = '🎵 موزیک';
+  } else {
+    gameMusic.play().catch(e=>{});
+    musicBtn.textContent = '🔇 قطع موزیک';
+  }
+  musicOn = !musicOn;
+});
 
-    function start(isLoop=false) {
-      if (!active) {
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-        master = ctx.createGain(); master.gain.value = 0.12;
-        filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 900;
-        lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
-        lfoGain = ctx.createGain(); lfoGain.gain.value = 250;
-        lfo.connect(lfoGain).connect(filter.frequency);
-        lfo.start();
-        active = true;
-      }
-
-      // آکوردها
-      const chords = [
-        [261.63, 329.63, 392.00, 493.88],  // Cmaj7
-        [220.00, 261.63, 329.63, 440.00],  // Am7
-        [174.61, 261.63, 349.23, 440.00],  // Fmaj7
-        [196.00, 246.94, 392.00, 392.00],  // G6
-      ];
-      const step = 6;
-      const t0 = ctx.currentTime + 0.02;
-      pads = [];
-      chords.forEach((ch, i) => {
-        ch.forEach((f, j) => {
-          const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0, t0 + i*step);
-          g.gain.linearRampToValueAtTime(0.1, t0 + i*step + 2);
-          g.gain.linearRampToValueAtTime(0.1, t0 + (i+1)*step - 0.5);
-          g.gain.linearRampToValueAtTime(0.0, t0 + (i+1)*step);
-          o.connect(g).connect(filter).connect(master).connect(ctx.destination);
-          o.start(t0 + i*step + j*0.02);
-          pads.push(o);
-        });
-      });
-      if (!isLoop) scheduleLoop();
-    }
-
-    function stop() {
-      if (!active || !ctx) return;
-      if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
-      try { master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4); } catch {}
-      setTimeout(() => {
-        try { pads.forEach(p => p.stop()); } catch {}
-        pads = []; active = false;
-      }, 500);
-    }
-    return { start, stop, isOn:()=>active };
-  })();
 
   // وضعیت
   const S = {
@@ -89,7 +45,7 @@
     // فیزیک
     speed: 0, baseSpeed: 160,
     gravity: 1500,
-    jumpVel: -620,
+    jumpVel: -720,
     lastTime: 0,
     // امتیاز
     score: 0, high: Number(localStorage.getItem('sandwichHighScore') || 0),
@@ -106,7 +62,19 @@
     char: 'sandwich', charIndex: 0
   };
 
-  const CHAR_ORDER = ['sandwich','hotdog','burger','pizza'];
+const CHAR_ORDER = [
+  'sandwich',   // ساندویچ با نان، پنیر، گوشت، کاهو
+  'soda',       // نوشابه با شفافیت و نی
+  'hotdog',     // هات‌داگ با سوسیس و خردل موجی
+  'sushi',      // رول سوشی با برنج و ماهی
+  'burger',     // برگر با گوشت، پنیر، سبزیجات
+  'pizza',      // پیتزا با تاپینگ و کراست
+  'fries',      // سیب‌زمینی سرخ‌کرده با رنگ واقعی
+  'taco',       // تاکو با گوشت و سبزیجات
+  'donut',      // دونات با گلِیز و شکلات
+  'icecream',   // بستنی قیفی با رنگ واقعی
+  'cookie'      // کوکی با شکلات چیپس
+];
 
   const SPAWN = {
     obsMin: 1.4, obsMax: 2.2,
@@ -376,7 +344,7 @@
   }
 
   function updateCharacterByScore() {
-    const idx = Math.floor(S.score / 200) % CHAR_ORDER.length;
+    const idx = Math.floor(S.score / 150) % CHAR_ORDER.length;
     if (idx !== S.charIndex) {
       S.charIndex = idx;
       S.char = CHAR_ORDER[idx];
@@ -418,15 +386,7 @@
     S.rafId = requestAnimationFrame(loop);
   }
 
-  function queueJump() { S.jumpBuffer = 0.15; S.jumpPressed = true; }
-  function tryJump() {
-    if (S.player.onGround || S.coyoteTime > 0) {
-      S.player.vy = S.jumpVel; S.player.onGround = false; S.coyoteTime = 0;
-      for(let i=0;i<10;i++) S.particles.push({ x: S.player.x + S.player.w/2, y: S.groundY, vx: rand(-90,90), vy: rand(-250,-50), a:1, c:'#FFC107' });
-      return true;
-    }
-    return false;
-  }
+  
 
   function update(dt) {
     if (S.coyoteTime > 0) S.coyoteTime -= dt;
@@ -534,12 +494,615 @@
     if (Ambient.isOn()) { Ambient.stop(); musicBtn.textContent = '🎵 موزیک'; }
     else { Ambient.start(); musicBtn.textContent = '🔇 قطع موزیک'; }
   });
-
-  const safeResize = () => { const run = S.running; resizeCanvas(); if(!run) render(); };
+ const safeResize = () => { const run = S.running; resizeCanvas(); if(!run) render(); };
   window.addEventListener('resize', safeResize);
   window.addEventListener('orientationchange', ()=> setTimeout(safeResize, 250));
 
   (function init(){
     resizeCanvas(); buildHills(); render(); hiEl.textContent = S.high;
   })();
+  modal.addEventListener('pointerdown', (e) => {
+  if (S.running) queueJump();
+});
+function drawTaco(ctx, x, y, w, h) {
+  drawShadow(ctx, x, y, w);
+  ctx.fillStyle = '#E2C16D'; // پوسته تاکو
+  ctx.beginPath();
+  ctx.arc(x + w/2, y + h*0.6, w/2, Math.PI, 2*Math.PI);
+  ctx.closePath();
+  ctx.fill();
+
+  // مواد داخلی
+  ctx.fillStyle = '#6b4c2a'; // گوشت
+  ctx.fillRect(x + 8, y + h*0.5, w - 16, 6);
+  ctx.fillStyle = '#58b368'; // کاهو
+  ctx.fillRect(x + 8, y + h*0.45, w - 16, 4);
+  ctx.fillStyle = '#d32f2f'; // گوجه
+  ctx.fillRect(x + 8, y + h*0.4, w - 16, 3);
+}
+function drawDonut(ctx, x, y, w, h) {
+  drawShadow(ctx, x, y, w);
+  ctx.fillStyle = '#f3c17a'; // بدنه
+  ctx.beginPath();
+  ctx.arc(x + w/2, y + h/2, w/2.2, 0, 2*Math.PI);
+  ctx.fill();
+  // سوراخ وسط
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(x + w/2, y + h/2, w/4.5, 0, 2*Math.PI);
+  ctx.fill();
+  // رویه
+  ctx.strokeStyle = '#d14b8f';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(x + w/2, y + h/2, w/2.2, 0, 2*Math.PI);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+}
+function drawCharacter(ctx, x, y, w, h) {
+  switch (S.char) {
+    case 'hotdog': return drawHotdog(ctx, x, y, w, h);
+    case 'burger': return drawBurger(ctx, x, y, w, h);
+    case 'pizza':  return drawPizza(ctx, x, y, w, h);
+    case 'taco':   return drawTaco(ctx, x, y, w, h);
+    case 'donut':  return drawDonut(ctx, x, y, w, h);
+    default:       return drawSandwich(ctx, x, y, w, h);
+  }
+}
+// افزایش سرعت بازی مثل داینو گوگل ولی سریع‌تر
+const maxSpeed = 1200;           // حداکثر سرعت واقعی
+const acceleration = 85;        // شتاب بیشتر بر ثانیه
+S.speed += acceleration * dt;   // افزایش سرعت بر حسب زمان
+if (S.speed > maxSpeed) S.speed = maxSpeed; // محدود کردن سرعت
+// فقط وقتی روی canvas کلیک شد پرش
+canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    queueJump();
+}, { passive: false });
+
+// دکمه‌ها نباید پرش بدهند، پس چیزی اضافه نمی‌کنیم
+jumpBtn.addEventListener('click', (e) => {
+    e.stopPropagation(); // جلوگیری از رسیدن رویداد به canvas
+    queueJump();
+});
+function queueJump() {
+    tryJump();   // فقط یکبار پرش بزن
+}
+
+// مطمئن شو در tryJump مقدار vy ثابت و کافی است
+function tryJump() {
+    if (S.player.onGround || S.coyoteTime > 0) {
+        S.player.vy = -750;  // سرعت پرش را افزایش بده
+        S.player.onGround = false;
+        S.coyoteTime = 0;
+        for(let i=0;i<10;i++)
+            S.particles.push({ x: S.player.x + S.player.w/2, y: S.groundY, vx: rand(-90,90), vy: rand(-250,-50), a:1, c:'#FFC107' });
+        return true;
+    }
+    return false;
+}
+
+// موزیک از فایل محلی
+
+
+
+
+musicBtn.addEventListener('click', () => {
+  if (musicOn) {
+    gameMusic.pause();
+    musicBtn.textContent = '🎵 موزیک';
+  } else {
+    gameMusic.play().catch(e => {}); // جلوگیری از خطا در مرورگر
+    musicBtn.textContent = '🔇 قطع موزیک';
+  }
+  musicOn = !musicOn;
+});
+
+// CHAR_ORDER: sandwich, sushi, soda, fries, hotdog, burger, pizza, taco, donut, icecream, cookie
+
+// =======================================================================
+//  توابع جدید و با جزئیات برای ترسیم کاراکترها (این بلوک را جایگزین کنید)
+// =======================================================================
+
+function drawSandwich(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // نان پایین
+    let breadGradient = ctx.createLinearGradient(0, h * 0.6, 0, h);
+    breadGradient.addColorStop(0, '#FADCA5');
+    breadGradient.addColorStop(1, '#EAC276');
+    ctx.fillStyle = breadGradient;
+    roundRect(ctx, 0, h * 0.6, w, h * 0.4, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#C59A58';
+    ctx.stroke();
+
+    // گوشت (ژامبون)
+    ctx.fillStyle = '#E57373';
+    roundRect(ctx, w * 0.1, h * 0.55, w * 0.8, h * 0.15, 5);
+    ctx.fill();
+
+    // پنیر ذوب شده
+    ctx.fillStyle = '#FFD700';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.05, h * 0.5);
+    ctx.lineTo(w * 0.95, h * 0.45);
+    ctx.lineTo(w * 0.8, h * 0.65);
+    ctx.lineTo(w * 0.2, h * 0.7);
+    ctx.closePath();
+    ctx.fill();
+
+    // کاهوی فرفری
+    ctx.fillStyle = '#8BC34A';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.1, h * 0.45);
+    ctx.quadraticCurveTo(w * 0.25, h * 0.35, w * 0.4, h * 0.45);
+    ctx.quadraticCurveTo(w * 0.55, h * 0.55, w * 0.7, h * 0.45);
+    ctx.quadraticCurveTo(w * 0.85, h * 0.35, w * 0.9, h * 0.45);
+    ctx.lineTo(w * 0.8, h * 0.55);
+    ctx.lineTo(w * 0.2, h * 0.55);
+    ctx.closePath();
+    ctx.fill();
+
+    // نان بالا
+    ctx.fillStyle = breadGradient;
+    roundRect(ctx, 0, h * 0.1, w, h * 0.4, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#C59A58';
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function drawHotdog(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // نان
+    let bunGradient = ctx.createLinearGradient(0, 0, w, 0);
+    bunGradient.addColorStop(0, '#F8DDA9');
+    bunGradient.addColorStop(1, '#EABF7A');
+    ctx.fillStyle = bunGradient;
+    roundRect(ctx, 0, h * 0.3, w, h * 0.6, 15);
+    ctx.fill();
+    ctx.fillStyle = '#FFF5E1'; // قسمت داخلی نان
+    roundRect(ctx, 5, h * 0.35, w - 10, h * 0.2, 10);
+    ctx.fill();
+
+    // سوسیس
+    let sausageGradient = ctx.createLinearGradient(0, h * 0.3, 0, h * 0.7);
+    sausageGradient.addColorStop(0, '#d95e4a');
+    sausageGradient.addColorStop(1, '#a63c2b');
+    ctx.fillStyle = sausageGradient;
+    roundRect(ctx, 8, h * 0.25, w - 16, h * 0.4, 12);
+    ctx.fill();
+
+    // هایلایت سوسیس
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+    roundRect(ctx, 12, h * 0.28, w - 24, h * 0.1, 6);
+    ctx.fill();
+
+    // سس خردل
+    ctx.strokeStyle = '#FFC107';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    let yy = h * 0.45;
+    ctx.moveTo(15, yy);
+    for (let i = 1; i <= 5; i++) {
+        const xx = 15 + i * (w - 30) / 5;
+        ctx.quadraticCurveTo(xx - 5, yy - 10 * (i % 2 ? 1 : -1), xx, yy);
+    }
+    ctx.stroke();
+    ctx.lineWidth = 1;
+
+    ctx.restore();
+}
+
+function drawBurger(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // نان پایین
+    ctx.fillStyle = '#F2C88F';
+    roundRect(ctx, 0, h * 0.7, w, h * 0.25, 8);
+    ctx.fill();
+    ctx.fillStyle = '#FFF5E1';
+    ctx.fillRect(0, h * 0.7, w, 5);
+
+    // گوشت برگر
+    let pattyGradient = ctx.createLinearGradient(0, h * 0.5, 0, h * 0.7);
+    pattyGradient.addColorStop(0, '#795548');
+    pattyGradient.addColorStop(1, '#5D4037');
+    ctx.fillStyle = pattyGradient;
+    roundRect(ctx, 3, h * 0.5, w - 6, h * 0.25, 8);
+    ctx.fill();
+
+    // پنیر
+    ctx.fillStyle = '#FFC107';
+    ctx.beginPath();
+    ctx.moveTo(2, h * 0.48);
+    ctx.lineTo(w - 2, h * 0.48);
+    ctx.lineTo(w - 5, h * 0.6);
+    ctx.lineTo(5, h * 0.6);
+    ctx.closePath();
+    ctx.fill();
+
+    // کاهو
+    ctx.fillStyle = '#8BC34A';
+    ctx.fillRect(5, h * 0.43, w - 10, h * 0.1);
+
+    // نان بالا
+    let bunGradient = ctx.createRadialGradient(w / 2, h / 2, 5, w / 2, h / 2, w * 0.6);
+    bunGradient.addColorStop(0, '#FADCA5');
+    bunGradient.addColorStop(1, '#E7A854');
+    ctx.fillStyle = bunGradient;
+    ctx.beginPath();
+    ctx.arc(w / 2, h * 0.35, w / 2, Math.PI, 2 * Math.PI);
+    ctx.closePath();
+    ctx.fill();
+
+    // کنجد
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    for (let i = 0; i < 10; i++) {
+        ctx.save();
+        ctx.translate(w * 0.2 + Math.random() * w * 0.6, h * 0.2 + Math.random() * h * 0.15);
+        ctx.rotate(Math.random() * Math.PI);
+        ctx.fillRect(-2, -1, 4, 2);
+        ctx.restore();
+    }
+    ctx.restore();
+}
+
+function drawPizza(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // خمیر پیتزا (مثلث)
+    let cheeseGradient = ctx.createLinearGradient(0, 0, w, h);
+    cheeseGradient.addColorStop(0, '#FFEB3B');
+    cheeseGradient.addColorStop(1, '#FFC107');
+    ctx.fillStyle = cheeseGradient;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.95, h * 0.5);
+    ctx.lineTo(w * 0.1, h * 0.85);
+    ctx.lineTo(w * 0.1, h * 0.15);
+    ctx.closePath();
+    ctx.fill();
+
+    // کراست (نان دور)
+    let crustGradient = ctx.createLinearGradient(0, 0, w * 0.2, h);
+    crustGradient.addColorStop(0, '#F5D58A');
+    crustGradient.addColorStop(1, '#D6A854');
+    ctx.fillStyle = crustGradient;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.1, h * 0.15);
+    ctx.quadraticCurveTo(w * 0.05, h * 0.5, w * 0.1, h * 0.85);
+    ctx.quadraticCurveTo(w * 0.15, h * 0.5, w * 0.1, h * 0.15);
+    ctx.fill();
+
+
+    // پپرونی
+    const peps = [{ px: .3, py: .4 }, { px: .6, py: .5 }, { px: .4, py: .65 }];
+    peps.forEach(p => {
+        let pepperoniGradient = ctx.createRadialGradient(w * p.px, h * p.py, 1, w * p.px, h * p.py, 8);
+        pepperoniGradient.addColorStop(0, '#E53935');
+        pepperoniGradient.addColorStop(1, '#B71C1C');
+        ctx.fillStyle = pepperoniGradient;
+        ctx.beginPath();
+        ctx.arc(w * p.px, h * p.py, 8, 0, 2 * Math.PI);
+        ctx.fill();
+        // هایلایت چربی
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.beginPath();
+        ctx.arc(w * p.px - 2, h * p.py - 2, 2, 0, 2 * Math.PI);
+        ctx.fill();
+    });
+    ctx.restore();
+}
+
+function drawSushi(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // نوری (جلبک)
+    ctx.fillStyle = '#2C3E50';
+    roundRect(ctx, 0, h * 0.1, w, h * 0.8, 15);
+    ctx.fill();
+
+    // برنج
+    ctx.fillStyle = '#F5F5F5';
+    roundRect(ctx, 5, h * 0.15, w - 10, h * 0.7, 12);
+    ctx.fill();
+    // بافت برنج
+    ctx.fillStyle = 'rgba(0,0,0,0.05)';
+    for (let i = 0; i < 20; i++) {
+        ctx.beginPath();
+        ctx.arc(10 + Math.random() * (w - 20), h * 0.2 + Math.random() * (h * 0.6), 1, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+
+    // ماهی
+    let fishGradient = ctx.createLinearGradient(0, 0, w, 0);
+    fishGradient.addColorStop(0, '#FF8A65');
+    fishGradient.addColorStop(1, '#FF7043');
+    ctx.fillStyle = fishGradient;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w * 0.25, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawSoda(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // لیوان
+    ctx.fillStyle = 'rgba(224, 242, 241, 0.8)'; // شیشه ای
+    ctx.beginPath();
+    ctx.moveTo(w * 0.1, 0);
+    ctx.lineTo(w * 0.9, 0);
+    ctx.lineTo(w * 0.75, h * 0.9);
+    ctx.lineTo(w * 0.25, h * 0.9);
+    ctx.closePath();
+    ctx.fill();
+
+    // نوشابه
+    ctx.fillStyle = '#C2185B'; // رنگ شاد
+    ctx.beginPath();
+    ctx.moveTo(w * 0.15, h * 0.1);
+    ctx.lineTo(w * 0.85, h * 0.1);
+    ctx.lineTo(w * 0.72, h * 0.8);
+    ctx.lineTo(w * 0.28, h * 0.8);
+    ctx.closePath();
+    ctx.fill();
+
+    // حباب ها
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+    for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(w * 0.3 + Math.random() * w * 0.4, h * 0.2 + Math.random() * h * 0.6, Math.random() * 3 + 1, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+
+    // نی
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.6, h * 0.5);
+    ctx.lineTo(w * 0.7, -h * 0.05);
+    ctx.stroke();
+    ctx.strokeStyle = '#4CAF50';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function drawFries(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // جعبه
+    ctx.fillStyle = '#E53935';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.1, h);
+    ctx.lineTo(w * 0.25, h * 0.3);
+    ctx.lineTo(w * 0.75, h * 0.3);
+    ctx.lineTo(w * 0.9, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // لوگوی روی جعبه
+    ctx.fillStyle = '#FFC107';
+    ctx.beginPath();
+    ctx.arc(w / 2, h * 0.65, w * 0.15, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.arc(w / 2, h * 0.65, w * 0.1, 0.8 * Math.PI, 0.2 * Math.PI, true);
+    ctx.closePath();
+    ctx.fill();
+
+
+    // سیب زمینی ها
+    let fryGradient = ctx.createLinearGradient(0, h * 0.1, 0, h * 0.4);
+    fryGradient.addColorStop(0, '#FFEB3B');
+    fryGradient.addColorStop(1, '#FBC02D');
+    ctx.fillStyle = fryGradient;
+    ctx.strokeStyle = 'rgba(120, 80, 20, 0.3)';
+
+    for (let i = 0; i < 8; i++) {
+        const fryW = 6 + Math.random() * 2;
+        const fryH = h * 0.3 + Math.random() * h * 0.2;
+        const fryX = w * 0.3 + Math.random() * w * 0.4;
+        roundRect(ctx, fryX - fryW / 2, h * 0.4 - fryH, fryW, fryH, 3);
+        ctx.fill();
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawTaco(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // پوسته تاکو
+    let tacoGradient = ctx.createLinearGradient(0, h * 0.2, 0, h);
+    tacoGradient.addColorStop(0, '#FFCA28');
+    tacoGradient.addColorStop(1, '#F57F17');
+    ctx.fillStyle = tacoGradient;
+    ctx.beginPath();
+    ctx.arc(w / 2, h * 0.3, w / 2, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.arc(w / 2, h * 0.3, w * 0.3, 0.8 * Math.PI, 0.2 * Math.PI, true);
+    ctx.closePath();
+    ctx.fill();
+
+    // گوشت
+    ctx.fillStyle = '#8D6E63';
+    ctx.fillRect(w * 0.25, h * 0.25, w * 0.5, h * 0.2);
+
+    // کاهو
+    ctx.fillStyle = '#7CB342';
+    ctx.fillRect(w * 0.25, h * 0.2, w * 0.5, h * 0.1);
+
+    // گوجه
+    ctx.fillStyle = '#E53935';
+    ctx.fillRect(w * 0.3, h * 0.18, w * 0.1, h * 0.08);
+    ctx.fillRect(w * 0.6, h * 0.18, w * 0.1, h * 0.08);
+
+    ctx.restore();
+}
+
+function drawDonut(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // خمیر دونات
+    let donutGradient = ctx.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h / 2, w / 2);
+    donutGradient.addColorStop(0, '#FADCA5');
+    donutGradient.addColorStop(1, '#D6A854');
+    ctx.fillStyle = donutGradient;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w / 2, 0, 2 * Math.PI, false);
+    ctx.arc(w / 2, h / 2, w * 0.25, 0, 2 * Math.PI, true); // سوراخ وسط
+    ctx.fill();
+
+    // رویه شکلاتی
+    ctx.fillStyle = '#EC407A'; // Pink Icing
+    ctx.beginPath();
+    ctx.moveTo(w * 0.9, h * 0.2);
+    ctx.quadraticCurveTo(w, h / 2, w * 0.8, h * 0.8);
+    ctx.quadraticCurveTo(w / 2, h, w * 0.2, h * 0.8);
+    ctx.quadraticCurveTo(0, h / 2, w * 0.1, h * 0.2);
+    ctx.quadraticCurveTo(w / 2, -h * 0.1, w * 0.9, h * 0.2);
+    ctx.closePath();
+    ctx.fill();
+
+    // ترافل های رنگی
+    for (let i = 0; i < 15; i++) {
+        ctx.fillStyle = ['#4FC3F7', '#FFF176', '#AED581'][i % 3];
+        ctx.save();
+        const angle = Math.random() * 2 * Math.PI;
+        const radius = w * 0.3 + Math.random() * w * 0.15;
+        ctx.translate(w / 2 + Math.cos(angle) * radius, h / 2 + Math.sin(angle) * radius);
+        ctx.rotate(Math.random() * Math.PI);
+        ctx.fillRect(-3, -1, 6, 2);
+        ctx.restore();
+    }
+    ctx.restore();
+}
+
+function drawIcecream(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // نان قیفی
+    let coneGradient = ctx.createLinearGradient(w / 2, h * 0.3, w / 2, h);
+    coneGradient.addColorStop(0, '#FBC02D');
+    coneGradient.addColorStop(1, '#E65100');
+    ctx.fillStyle = coneGradient;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.15, h * 0.3);
+    ctx.lineTo(w * 0.85, h * 0.3);
+    ctx.lineTo(w / 2, h);
+    ctx.closePath();
+    ctx.fill();
+    // خطوط نان
+    ctx.strokeStyle = 'rgba(150, 80, 0, 0.4)';
+    for (let i = 1; i < 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - (w * 0.35 * (i / 5)), h * 0.3 + (h * 0.7 * (i / 5)));
+        ctx.lineTo(w / 2 + (w * 0.35 * (i / 5)), h * 0.3 + (h * 0.7 * (i / 5)));
+        ctx.stroke();
+    }
+
+
+    // اسکوپ بستنی
+    let creamGradient = ctx.createRadialGradient(w / 2, h * 0.3, 5, w / 2, h * 0.3, w * 0.4);
+    creamGradient.addColorStop(0, '#FFEBEE'); // Light Pink
+    creamGradient.addColorStop(1, '#E91E63'); // Dark Pink
+    ctx.fillStyle = creamGradient;
+    ctx.beginPath();
+    ctx.arc(w / 2, h * 0.3, w * 0.35, Math.PI, 2 * Math.PI);
+    ctx.quadraticCurveTo(w * 0.9, h * 0.1, w / 2, h * 0.05);
+    ctx.quadraticCurveTo(w * 0.1, h * 0.1, w * 0.15, h * 0.3);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawCookie(ctx, x, y, w, h) {
+    drawShadow(ctx, x, y, w);
+    ctx.save();
+    ctx.translate(x, y);
+
+    // بدنه کوکی
+    let cookieGradient = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
+    cookieGradient.addColorStop(0, '#F5D58A');
+    cookieGradient.addColorStop(1, '#C59A58');
+    ctx.fillStyle = cookieGradient;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w / 2.1, 0, 2 * Math.PI);
+    ctx.fill();
+
+    // چیپس شکلات
+    for (let i = 0; i < 7; i++) {
+        ctx.fillStyle = '#5D4037';
+        ctx.beginPath();
+        const angle = Math.random() * 2 * Math.PI;
+        const radius = Math.random() * w * 0.3;
+        const chipSize = 5 + Math.random() * 5;
+        ctx.arc(w / 2 + Math.cos(angle) * radius, h / 2 + Math.sin(angle) * radius, chipSize / 2, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
+// تابع اصلی برای انتخاب کاراکتر
+function drawCharacter(ctx, x, y, w, h) {
+    switch (S.char) {
+      case 'sandwich': return drawSandwich(ctx, x, y, w, h);
+      case 'sushi':    return drawSushi(ctx, x, y, w, h);
+      case 'soda':     return drawSoda(ctx, x, y, w, h);
+      case 'hotdog':   return drawHotdog(ctx, x, y, w, h);
+      case 'burger':   return drawBurger(ctx, x, y, w, h);
+      case 'pizza':    return drawPizza(ctx, x, y, w, h);
+      case 'fries':    return drawFries(ctx, x, y, w, h);
+      case 'taco':     return drawTaco(ctx, x, y, w, h);
+      case 'donut':    return drawDonut(ctx, x, y, w, h);
+      case 'icecream': return drawIcecream(ctx, x, y, w, h);
+      case 'cookie':   return drawCookie(ctx, x, y, w, h);
+      default:         return drawSandwich(ctx, x, y, w, h);
+    }
+}
+
+// =======================================================================
+//  پایان بلوک جایگزینی
+// =======================================================================
+// یک drawCharacter کلی
+function drawCharacter(ctx, x, y, w, h){
+    switch(S.char){
+        case 'sandwich': return drawSandwich(ctx,x,y,w,h);
+        case 'sushi': return drawSushi(ctx,x,y,w,h);
+        case 'soda': return drawSoda(ctx,x,y,w,h);
+        case 'fries': return drawFries(ctx,x,y,w,h);
+        case 'hotdog': return drawHotdog(ctx,x,y,w,h);
+        case 'burger': return drawBurger(ctx,x,y,w,h);
+        case 'pizza': return drawPizza(ctx,x,y,w,h);
+        case 'taco': return drawTaco(ctx,x,y,w,h);
+        case 'donut': return drawDonut(ctx,x,y,w,h);
+        case 'icecream': return drawIcecream(ctx,x,y,w,h);
+        case 'cookie': return drawCookie(ctx,x,y,w,h);
+    }
+}
+
+
 })();
